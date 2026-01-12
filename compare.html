@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareConnect - Compare Hospitals</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            padding-bottom: 120px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #1976d2;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1976d2;
+        }
+
+        .logo-tagline {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #555;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #1976d2;
+        }
+
+        .nav-links a.active {
+            color: #1976d2;
+            font-weight: 600;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+            color: white;
+            padding: 40px 24px;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #1976d2;
+            color: #1976d2;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 24px;
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            background: #1976d2;
+            color: white;
+        }
+
+        /* Comparison Container */
+        .comparison-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        /* Table Header - Sticky */
+        .comparison-table thead th {
+            position: sticky;
+            top: 72px;
+            background: white;
+            z-index: 30;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            font-weight: 600;
+            vertical-align: top;
+        }
+
+        .comparison-table thead th:first-child {
+            left: 0;
+            z-index: 40;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Hospital Header Cells */
+        .hospital-header-cell {
+            text-align: center;
+            min-width: 280px;
+        }
+
+        .hospital-name-main {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+        }
+
+        .hospital-badges {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge.government {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge.private {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge.verified {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge.highlight {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge.best-match {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge.cost-efficient {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .hospital-distance {
+            color: #666;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* Table Body */
+        .comparison-table tbody td {
+            padding: 16px 20px;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        /* First Column - Parameter Names - Sticky */
+        .comparison-table tbody td:first-child {
+            position: sticky;
+            left: 0;
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            text-align: left;
+            z-index: 20;
+            min-width: 250px;
+        }
+
+        /* Section Headers */
+        .section-header-row td {
+            background: #1976d2 !important;
+            color: white !important;
+            font-weight: 700;
+            font-size: 16px;
+            text-align: left !important;
+            padding: 16px 20px !important;
+        }
+
+        .section-header-row td:first-child {
+            position: sticky;
+            left: 0;
+            z-index: 25;
+        }
+
+        /* Availability Status */
+        .availability-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .availability-status.available {
+            color: #2e7d32;
+        }
+
+        .availability-status.limited {
+            color: #f57c00;
+        }
+
+        .availability-status.unavailable {
+            color: #c62828;
+        }
+
+        /* Facility Check */
+        .facility-check {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .facility-check.yes {
+            color: #2e7d32;
+        }
+
+        .facility-check.no {
+            color: #999;
+        }
+
+        /* Pricing */
+        .price-range {
+            text-align: center;
+        }
+
+        .price-amount {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1976d2;
+            margin-bottom: 4px;
+        }
+
+        .price-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Last Updated */
+        .update-info {
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .update-time {
+            font-weight: 600;
+            color: #2e7d32;
+        }
+
+        /* Action Section */
+        .action-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+            padding: 20px;
+            z-index: 50;
+        }
+
+        .action-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .action-info {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn-primary {
+            padding: 14px 32px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #1b5e20;
+        }
+
+        .btn-secondary {
+            padding: 14px 32px;
+            background: white;
+            color: #1976d2;
+            border: 2px solid #1976d2;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #1976d2;
+            color: white;
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-top: 32px;
+            margin-bottom: 32px;
+            font-size: 14px;
+            color: #856404;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .comparison-table thead th:first-child,
+            .comparison-table tbody td:first-child {
+                min-width: 200px;
+            }
+
+            .hospital-header-cell {
+                min-width: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 16px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .action-content {
+                flex-direction: column;
+            }
+
+            .action-buttons {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .btn-primary, .btn-secondary {
+                width: 100%;
+            }
+
+            .comparison-table thead th:first-child,
+            .comparison-table tbody td:first-child {
+                min-width: 180px;
+            }
+
+            .hospital-header-cell {
+                min-width: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-container">
+                <div class="logo-icon">+</div>
+                <div class="logo-text">
+                    <div class="logo-title">CareConnect</div>
+                    <div class="logo-tagline">Right Care. Right Time.</div>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="home.html">Home</a>
+                <a href="#" class="active">Compare Hospitals</a>
+                <a href="#ambulances">Ambulances</a>
+                <a href="index.html">Sign Out</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">Compare Hospitals</h1>
+        <p class="page-subtitle">Compare facilities, availability, and indicative costs before choosing a hospital</p>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <button class="back-button" onclick="goBackToResults()">
+            ← Back to Results
+        </button>
+
+        <!-- Comparison Table -->
+        <div class="comparison-container">
+            <div id="comparisonTable"></div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+            ⚠️ <strong>Important:</strong> Prices are indicative and provided by hospitals. Availability is updated by hospital administrators. Please contact the hospital before arrival.
+        </div>
+    </main>
+
+    <!-- Action Section -->
+    <div class="action-section">
+        <div class="action-content">
+            <div class="action-info">
+                Select a hospital to proceed with ambulance booking
+            </div>
+            <div class="action-buttons">
+                <button class="btn-secondary" onclick="goBackToResults()">← Back to Results</button>
+                <button class="btn-primary" onclick="selectHospital()">Select Hospital & Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load hospital data from localStorage
+        let hospitalsToCompare = [];
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadHospitals();
+            renderComparison();
+        });
+
+        function loadHospitals() {
+            const storedData = localStorage.getItem('careconnect_compare_hospitals');
+            if (storedData) {
+                hospitalsToCompare = JSON.parse(storedData);
+            } else {
+                // Fallback mock data
+                hospitalsToCompare = [
+                    {
+                        id: 1,
+                        name: "City General Hospital",
+                        type: "government",
+                        distance: 2.3,
+                        verified: true,
+                        beds: {
+                            icu: { available: 5, total: 20 },
+                            oxygen: { available: 12, total: 40 },
+                            ventilator: { available: 8, total: 15 },
+                            isolation: { available: 20, total: 50 }
+                        },
+                        facilities: {
+                            icu: true,
+                            nicu: true,
+                            operationTheatre: true,
+                            diagnosticLab: true,
+                            emergencyWard: true,
+                            imaging: true
+                        },
+                        insurance: {
+                            ayushmanBharat: true,
+                            cghs: true,
+                            esi: true,
+                            privateInsurance: true,
+                            cashless: true
+                        },
+                        pricing: {
+                            generalBed: "₹800 - ₹1,500",
+                            icuBed: "₹2,500 - ₹4,000",
+                            ventilator: "₹5,000 - ₹8,000"
+                        },
+                        lastUpdated: 2,
+                        highlight: "Closest Hospital"
+                    },
+                    {
+                        id: 2,
+                        name: "Apollo Medicare Center",
+                        type: "private",
+                        distance: 3.8,
+                        verified: true,
+                        beds: {
+                            icu: { available: 10, total: 25 },
+                            oxygen: { available: 25, total: 60 },
+                            ventilator: { available: 0, total: 20 },
+                            isolation: { available: 15, total: 30 }
+                        },
+                        facilities: {
+                            icu: true,
+                            nicu: true,
+                            operationTheatre: true,
+                            diagnosticLab: true,
+                            emergencyWard: true,
+                            imaging: true
+                        },
+                        insurance: {
+                            ayushmanBharat: false,
+                            cghs: true,
+                            esi: false,
+                            privateInsurance: true,
+                            cashless: true
+                        },
+                        pricing: {
+                            generalBed: "₹2,000 - ₹3,500",
+                            icuBed: "₹6,000 - ₹10,000",
+                            ventilator: "₹12,000 - ₹18,000"
+                        },
+                        lastUpdated: 1,
+                        highlight: "Best Facility Match"
+                    },
+                    {
+                        id: 4,
+                        name: "District Government Hospital",
+                        type: "government",
+                        distance: 5.2,
+                        verified: true,
+                        beds: {
+                            icu: { available: 8, total: 30 },
+                            oxygen: { available: 30, total: 80 },
+                            ventilator: { available: 12, total: 25 },
+                            isolation: { available: 40, total: 100 }
+                        },
+                        facilities: {
+                            icu: true,
+                            nicu: true,
+                            operationTheatre: true,
+                            diagnosticLab: true,
+                            emergencyWard: true,
+                            imaging: false
+                        },
+                        insurance: {
+                            ayushmanBharat: true,
+                            cghs: true,
+                            esi: true,
+                            privateInsurance: true,
+                            cashless: true
+                        },
+                        pricing: {
+                            generalBed: "₹500 - ₹1,000",
+                            icuBed: "₹1,500 - ₹3,000",
+                            ventilator: "₹3,000 - ₹5,000"
+                        },
+                        lastUpdated: 3,
+                        highlight: "Lower Cost Option"
+                    }
+                ];
+            }
+        }
+
+        function renderComparison() {
+            const table = document.getElementById('comparisonTable');
+
+                if (!hospitalsToCompare || hospitalsToCompare.length === 0) {
+                    table.innerHTML = `
+                        <div style="padding:20px; text-align:center; color:#666;">
+                            <h3>No hospitals selected for comparison</h3>
+                            <p>Please go back and select at least one hospital.</p>
+                            <button onclick="goBackToResults()" 
+                                    style="margin-top:12px; padding:10px 20px;">
+                                ← Back to Results
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+            
+            let tableHTML = '<table class="comparison-table"><thead><tr>';
+            
+            // Header row with hospital names
+            tableHTML += '<th>Hospital Details</th>';
+            hospitalsToCompare.forEach(hospital => {
+                tableHTML += `
+                    <th class="hospital-header-cell">
+                        <div class="hospital-name-main">${hospital.name}</div>
+                        <div class="hospital-badges">
+                            <span class="badge ${hospital.type}">${hospital.type === 'government' ? 'Government' : 'Private'}</span>
+                            ${hospital.verified ? '<span class="badge verified">✓ Verified</span>' : ''}
+                            ${hospital.highlight ? getHighlightBadge(hospital.highlight) : ''}
+                        </div>
+                        <div class="hospital-distance">📍 ${hospital.distance} km away</div>
+                    </th>
+                `;
+            });
+            tableHTML += '</tr></thead><tbody>';
+
+            // Bed Availability Section
+            tableHTML += '<tr class="section-header-row"><td colspan="' + (hospitalsToCompare.length + 1) + '">🛏️ Live Bed Availability</td></tr>';
+            tableHTML += createTableRow('ICU Beds', hospitalsToCompare.map(h => formatBedAvailability(h.beds.icu)));
+            tableHTML += createTableRow('Oxygen Beds', hospitalsToCompare.map(h => formatBedAvailability(h.beds.oxygen)));
+            tableHTML += createTableRow('Ventilators', hospitalsToCompare.map(h => formatBedAvailability(h.beds.ventilator)));
+            tableHTML += createTableRow('Isolation Wards', hospitalsToCompare.map(h => formatBedAvailability(h.beds.isolation)));
+
+            // Facilities Section
+            tableHTML += '<tr class="section-header-row"><td colspan="' + (hospitalsToCompare.length + 1) + '">🏥 Hospital Facilities</td></tr>';
+            tableHTML += createTableRow('ICU / NICU', hospitalsToCompare.map(h => formatFacility(h.facilities.icu && h.facilities.nicu)));
+            tableHTML += createTableRow('Operation Theatre', hospitalsToCompare.map(h => formatFacility(h.facilities.operationTheatre)));
+            tableHTML += createTableRow('Emergency Ward', hospitalsToCompare.map(h => formatFacility(h.facilities.emergencyWard)));
+            tableHTML += createTableRow('Diagnostic Lab', hospitalsToCompare.map(h => formatFacility(h.facilities.diagnosticLab)));
+            tableHTML += createTableRow('Imaging (CT/MRI)', hospitalsToCompare.map(h => formatFacility(h.facilities.imaging)));
+
+            // Insurance Section
+            tableHTML += '<tr class="section-header-row"><td colspan="' + (hospitalsToCompare.length + 1) + '">💳 Insurance Schemes Supported</td></tr>';
+            tableHTML += createTableRow('Ayushman Bharat (PM-JAY)', hospitalsToCompare.map(h => formatFacility(h.insurance.ayushmanBharat)));
+            tableHTML += createTableRow('CGHS', hospitalsToCompare.map(h => formatFacility(h.insurance.cghs)));
+            tableHTML += createTableRow('ESI', hospitalsToCompare.map(h => formatFacility(h.insurance.esi)));
+            tableHTML += createTableRow('Private Insurance', hospitalsToCompare.map(h => formatFacility(h.insurance.privateInsurance)));
+            tableHTML += createTableRow('Cashless Available', hospitalsToCompare.map(h => formatFacility(h.insurance.cashless)));
+
+            // Pricing Section
+            tableHTML += '<tr class="section-header-row"><td colspan="' + (hospitalsToCompare.length + 1) + '">💰 Indicative Pricing (Per Day)</td></tr>';
+            tableHTML += createTableRow('General Bed', hospitalsToCompare.map(h => formatPricing(h.pricing.generalBed)));
+            tableHTML += createTableRow('ICU Bed', hospitalsToCompare.map(h => formatPricing(h.pricing.icuBed)));
+            tableHTML += createTableRow('Ventilator', hospitalsToCompare.map(h => formatPricing(h.pricing.ventilator)));
+
+            // Last Updated Section
+            tableHTML += '<tr class="section-header-row"><td colspan="' + (hospitalsToCompare.length + 1) + '">🕒 Data Freshness</td></tr>';
+            tableHTML += createTableRow('Last Updated', hospitalsToCompare.map(h => formatLastUpdated(h.lastUpdated)));
+
+            tableHTML += '</tbody></table>';
+            table.innerHTML = tableHTML;
+        }
+
+        function createTableRow(label, cells) {
+            return `
+                <tr>
+                    <td>${label}</td>
+                    ${cells.map(cell => `<td>${cell}</td>`).join('')}
+                </tr>
+            `;
+        }
+
+        function formatBedAvailability(bed) {
+            const percentage = (bed.available / bed.total) * 100;
+            let status = 'available';
+            let icon = '🟢';
+            let text = 'Available';
+
+            if (bed.available === 0) {
+                status = 'unavailable';
+                icon = '🔴';
+                text = 'Full';
+            } else if (percentage < 30) {
+                status = 'limited';
+                icon = '🟠';
+                text = 'Limited';
+            }
+
+            return `
+                <div class="availability-status ${status}">
+                    <span>${icon}</span>
+                    <span>${bed.available}/${bed.total} - ${text}</span>
+                </div>
+            `;
+        }
+
+        function formatFacility(available) {
+            return `
+                <div class="facility-check ${available ? 'yes' : 'no'}">
+                    <span>${available ? '✓' : '✗'}</span>
+                    <span>${available ? 'Available' : 'Not Available'}</span>
+                </div>
+            `;
+        }
+
+        function formatPricing(price) {
+            return `
+                <div class="price-range">
+                    <div class="price-amount">${price}</div>
+                    <div class="price-label">per day</div>
+                </div>
+            `;
+        }
+
+        function formatLastUpdated(hours) {
+            const text = hours < 1 
+                ? `${Math.round(hours * 60)} minutes ago`
+                : `${hours} hour${hours > 1 ? 's' : ''} ago`;
+
+            return `
+                <div class="update-info">
+                    Updated <span class="update-time">${text}</span>
+                </div>
+            `;
+        }
+
+        function getHighlightBadge(highlight) {
+            let badgeClass = 'highlight';
+            if (highlight.includes('Facility')) badgeClass = 'best-match';
+            if (highlight.includes('Cost')) badgeClass = 'cost-efficient';
+
+            return `<span class="badge ${badgeClass}">${highlight}</span>`;
+        }
+
+        function selectHospital() {
+            if (hospitalsToCompare.length === 0) {
+                alert('No hospitals available for selection');
+                return;
+            }
+
+            const selected = hospitalsToCompare[0];
+            localStorage.setItem('careconnect_selected_hospital', JSON.stringify(selected));
+
+            alert(`Hospital Selected: ${selected.name}\n\nNext Step: Ambulance Selection\n\n(This would redirect to ambulance comparison page)`);
+        }
+
+        function goBackToResults() {
+            window.location.href = "{% url 'results' %}";
+        }
+    </script>
+</body>
+</html>

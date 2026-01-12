@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareConnect - Live Hospital Availability</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            padding-bottom: 100px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #1976d2;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1976d2;
+        }
+
+        .logo-tagline {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #555;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #1976d2;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+            color: white;
+            padding: 40px 24px;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        .live-indicator-container {
+            max-width: 1200px;
+            margin: -20px auto 0;
+            padding: 0 24px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .live-indicator {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .live-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #e8f5e9;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #2e7d32;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: #4caf50;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(1.2);
+            }
+        }
+
+        .last-updated {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .toggle-btn {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .toggle-btn.active {
+            background: #1976d2;
+            color: white;
+            border-color: #1976d2;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        .results-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .results-count {
+            font-size: 18px;
+            color: #333;
+        }
+
+        .results-count strong {
+            color: #1976d2;
+            font-size: 24px;
+        }
+
+        /* Hospital Cards */
+        .hospital-grid {
+            display: grid;
+            gap: 24px;
+        }
+
+        .hospital-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .hospital-card.selected {
+            border-color: #1976d2;
+            background: #f8fbff;
+        }
+
+        .hospital-card:hover {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .select-checkbox {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+
+        .hospital-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+            padding-right: 40px;
+        }
+
+        .hospital-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .hospital-meta {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .hospital-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .hospital-type.government {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .hospital-type.private {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .hospital-distance {
+            color: #666;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .verified-badge {
+            background: #fff3cd;
+            color: #856404;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Availability Grid */
+        .availability-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .availability-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .availability-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .availability-item {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #ccc;
+            transition: all 0.3s;
+        }
+
+        .availability-item.available {
+            border-left-color: #4caf50;
+        }
+
+        .availability-item.limited {
+            border-left-color: #ff9800;
+        }
+
+        .availability-item.unavailable {
+            border-left-color: #f44336;
+        }
+
+        .availability-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .availability-value {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .availability-value.available {
+            color: #2e7d32;
+        }
+
+        .availability-value.limited {
+            color: #f57c00;
+        }
+
+        .availability-value.unavailable {
+            color: #c62828;
+        }
+
+        .availability-status {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* Trust Info */
+        .trust-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid #e0e0e0;
+            margin-top: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .update-time {
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .contact-btn {
+            padding: 10px 20px;
+            background: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .contact-btn:hover {
+            background: #1565c0;
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-top: 32px;
+            font-size: 14px;
+            color: #856404;
+        }
+
+        /* Compare Section */
+        .compare-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+            z-index: 50;
+        }
+
+        .compare-section.show {
+            transform: translateY(0);
+        }
+
+        .compare-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .compare-info {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .compare-count {
+            font-weight: 700;
+            color: #1976d2;
+            font-size: 20px;
+        }
+
+        .compare-btn {
+            padding: 14px 32px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .compare-btn:hover:not(:disabled) {
+            background: #1b5e20;
+        }
+
+        .compare-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Map View */
+        .map-section {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            height: 600px;
+            margin-bottom: 24px;
+        }
+
+        .map-section.show {
+            display: block;
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f5f5f5 100%);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #666;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 16px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .live-indicator {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .availability-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .compare-content {
+                flex-direction: column;
+            }
+        }
+
+        /* Loading Animation */
+        .updating-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            animation: fadeInOut 2s infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-container">
+                <div class="logo-icon">+</div>
+                <div class="logo-text">
+                    <div class="logo-title">CareConnect</div>
+                    <div class="logo-tagline">Right Care. Right Time.</div>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="#ambulances">Ambulances</a>
+                <a onclick="signOut()" style="color: #d32f2f;">Sign Out</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">Live Hospital Availability Near You</h1>
+        <p class="page-subtitle">Availability updated by hospitals in real time</p>
+    </div>
+
+    <!-- Live Indicator -->
+    <div class="live-indicator-container">
+        <div class="live-indicator">
+            <div class="live-status">
+                <div class="status-badge">
+                    <div class="pulse-dot"></div>
+                    <span>Live Updates Enabled</span>
+                </div>
+                <span class="last-updated" id="lastUpdated">Last updated: just now</span>
+            </div>
+            <div class="view-toggle">
+                <button class="toggle-btn active" onclick="toggleView('list')">📋 List View</button>
+                <button class="toggle-btn" onclick="toggleView('map')">🗺️ Map View</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="results-info">
+            <div class="results-count">
+                <strong id="hospitalCount">6</strong> hospitals found within <strong>5 km</strong>
+            </div>
+        </div>
+
+        <!-- Map View (Hidden by default) -->
+        <div class="map-section" id="mapSection">
+            <div class="map-placeholder">
+                <div style="font-size: 48px; margin-bottom: 16px;">🗺️</div>
+                <h3>Interactive Map View</h3>
+                <p>Hospital locations with color-coded availability</p>
+                <p style="font-size: 12px; margin-top: 8px; color: #999;">
+                    🟢 Available | 🟠 Limited | 🔴 Full
+                </p>
+            </div>
+        </div>
+
+        <!-- Hospital Cards -->
+        <div class="hospital-grid" id="hospitalGrid">
+            <!-- Cards will be dynamically generated -->
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+            ⚠️ <strong>Important:</strong> Hospital availability is updated directly by hospital administrators. Please call the hospital to confirm bed availability before arrival during emergencies.
+        </div>
+    </main>
+
+    <!-- Compare Section (Sticky Bottom) -->
+    <div class="compare-section" id="compareSection">
+        <div class="compare-content">
+            <div class="compare-info">
+                <span class="compare-count" id="compareCount">0</span> hospital<span id="pluralS">s</span> selected for comparison
+            </div>
+            <button class="compare-btn" id="compareBtn" onclick="goToComparison()" disabled>
+                Compare Hospitals →
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Mock hospital data with live availability
+        const hospitalsData = [
+            {
+                id: 1,
+                name: "City General Hospital",
+                type: "government",
+                distance: 2.3,
+                verified: true,
+                beds: {
+                    icu: { available: 5, total: 20 },
+                    oxygen: { available: 12, total: 40 },
+                    ventilator: { available: 8, total: 15 },
+                    isolation: { available: 20, total: 50 }
+                },
+                contact: "+91 98765 43210",
+                lastUpdated: 2
+            },
+            {
+                id: 2,
+                name: "Apollo Medicare Center",
+                type: "private",
+                distance: 3.8,
+                verified: true,
+                beds: {
+                    icu: { available: 10, total: 25 },
+                    oxygen: { available: 25, total: 60 },
+                    ventilator: { available: 0, total: 20 },
+                    isolation: { available: 15, total: 30 }
+                },
+                contact: "+91 98765 43211",
+                lastUpdated: 1
+            },
+            {
+                id: 3,
+                name: "Fortis Emergency Care",
+                type: "private",
+                distance: 4.5,
+                verified: true,
+                beds: {
+                    icu: { available: 0, total: 15 },
+                    oxygen: { available: 18, total: 45 },
+                    ventilator: { available: 6, total: 12 },
+                    isolation: { available: 10, total: 25 }
+                },
+                contact: "+91 98765 43212",
+                lastUpdated: 0.5
+            },
+            {
+                id: 4,
+                name: "District Government Hospital",
+                type: "government",
+                distance: 5.2,
+                verified: true,
+                beds: {
+                    icu: { available: 8, total: 30 },
+                    oxygen: { available: 30, total: 80 },
+                    ventilator: { available: 12, total: 25 },
+                    isolation: { available: 40, total: 100 }
+                },
+                contact: "+91 98765 43213",
+                lastUpdated: 3
+            },
+            {
+                id: 5,
+                name: "Max Super Specialty Hospital",
+                type: "private",
+                distance: 6.1,
+                verified: true,
+                beds: {
+                    icu: { available: 15, total: 35 },
+                    oxygen: { available: 35, total: 70 },
+                    ventilator: { available: 20, total: 30 },
+                    isolation: { available: 25, total: 40 }
+                },
+                contact: "+91 98765 43214",
+                lastUpdated: 0.75
+            },
+            {
+                id: 6,
+                name: "Community Health Center",
+                type: "government",
+                distance: 7.3,
+                verified: false,
+                beds: {
+                    icu: { available: 0, total: 10 },
+                    oxygen: { available: 10, total: 25 },
+                    ventilator: { available: 0, total: 5 },
+                    isolation: { available: 12, total: 30 }
+                },
+                contact: "+91 98765 43215",
+                lastUpdated: 4
+            }
+        ];
+
+        let selectedHospitals = [];
+        let currentView = 'list';
+        let updateTimer;
+
+        // Initialize page
+        window.addEventListener('DOMContentLoaded', function() {
+            renderHospitals();
+            startLiveUpdates();
+        });
+
+        function renderHospitals() {
+            const grid = document.getElementById('hospitalGrid');
+            grid.innerHTML = '';
+
+            hospitalsData.forEach(hospital => {
+                const card = createHospitalCard(hospital);
+                grid.appendChild(card);
+            });
+        }
+
+        function createHospitalCard(hospital) {
+            const card = document.createElement('div');
+            card.className = 'hospital-card';
+            card.id = `hospital-${hospital.id}`;
+
+            const bedTypes = ['icu', 'oxygen', 'ventilator', 'isolation'];
+            const bedLabels = {
+                icu: 'ICU Beds',
+                oxygen: 'Oxygen Beds',
+                ventilator: 'Ventilators',
+                isolation: 'Isolation Wards'
+            };
+
+            const availabilityHTML = bedTypes.map(type => {
+                const bed = hospital.beds[type];
+                const percentage = (bed.available / bed.total) * 100;
+                let status = 'available';
+                let statusText = 'Available';
+                let icon = '🟢';
+
+                if (bed.available === 0) {
+                    status = 'unavailable';
+                    statusText = 'Full';
+                    icon = '🔴';
+                } else if (percentage < 30) {
+                    status = 'limited';
+                    statusText = 'Limited';
+                    icon = '🟠';
+                }
+
+                return `
+                    <div class="availability-item ${status}">
+                        <div class="availability-label">${bedLabels[type]}</div>
+                        <div class="availability-value ${status}">
+                            <span>${icon}</span>
+                            <span>${bed.available}/${bed.total}</span>
+                        </div>
+                        <div class="availability-status" style="color: var(--status-color)">${statusText}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const updateText = hospital.lastUpdated < 1 
+                ? `${Math.round(hospital.lastUpdated * 60)} minutes ago`
+                : `${hospital.lastUpdated} hour${hospital.lastUpdated > 1 ? 's' : ''} ago`;
+
+            card.innerHTML = `
+                <input type="checkbox" class="select-checkbox" onchange="toggleSelect(${hospital.id})" id="checkbox-${hospital.id}">
+                
+                <div class="hospital-header">
+                    <div>
+                        <h3 class="hospital-name">${hospital.name}</h3>
+                        <div class="hospital-meta">
+                            <span class="hospital-type ${hospital.type}">
+                                ${hospital.type === 'government' ? 'Government' : 'Private'}
+                            </span>
+                            <span class="hospital-distance">📍 ${hospital.distance} km away</span>
+                            ${hospital.verified ? '<span class="verified-badge">✓ Verified</span>' : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="availability-section">
+                    <div class="availability-title">Live Bed Availability</div>
+                    <div class="availability-grid">
+                        ${availabilityHTML}
+                    </div>
+                </div>
+
+                <div class="trust-info">
+                    <div class="update-time">
+                        🕒 Updated by hospital admin ${updateText}
+                    </div>
+                    <button class="contact-btn" onclick="contactHospital('${hospital.contact}', '${hospital.name}')">
+                        📞 Call Hospital
+                    </button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function toggleSelect(hospitalId) {
+            const checkbox = document.getElementById(`checkbox-${hospitalId}`);
+            const card = document.getElementById(`hospital-${hospitalId}`);
+            const hospital = hospitalsData.find(h => h.id === hospitalId);
+
+            if (checkbox.checked) {
+                card.classList.add('selected');
+                selectedHospitals.push(hospital);
+            } else {
+                card.classList.remove('selected');
+                selectedHospitals = selectedHospitals.filter(h => h.id !== hospitalId);
+            }
+
+            updateCompareSection();
+        }
+
+        function updateCompareSection() {
+            const compareSection = document.getElementById('compareSection');
+            const compareCount = document.getElementById('compareCount');
+            const compareBtn = document.getElementById('compareBtn');
+            const pluralS = document.getElementById('pluralS');
+
+            compareCount.textContent = selectedHospitals.length;
+            pluralS.textContent = selectedHospitals.length === 1 ? '' : 's';
+
+            if (selectedHospitals.length >= 1) {
+                compareSection.classList.add('show');
+                compareBtn.disabled = false;
+            } else {
+                compareSection.classList.remove('show');
+                compareBtn.disabled = true;
+            }
+        }
+
+        function goToComparison() {
+            if (selectedHospitals.length === 0) {
+                alert('Please select at least one hospital to compare');
+                return;
+            }
+            const comparisonHospitals = selectedHospitals.map(h => ({
+                id: h.id,
+                name: h.name,
+                type: h.type,
+                distance: h.distance,
+                verified: h.verified,
+                beds: h.beds,
+
+                facilities: {
+                    icu: true,
+                    nicu: true,
+                    operationTheatre: true,
+                    diagnosticLab: true,
+                    emergencyWard: true,
+                    imaging: true
+                },
+
+                insurance: {
+                    ayushmanBharat: h.type === 'government',
+                    cghs: true,
+                    esi: h.type === 'government',
+                    privateInsurance: h.type === 'private',
+                    cashless: true
+                },
+
+                pricing: {
+                    generalBed: h.type === 'government' ? "₹500 - ₹1,000" : "₹2,000 - ₹3,500",
+                    icuBed: h.type === 'government' ? "₹1,500 - ₹3,000" : "₹6,000 - ₹10,000",
+                    ventilator: h.type === 'government' ? "₹3,000 - ₹5,000" : "₹12,000 - ₹18,000"
+                },
+
+                lastUpdated: h.lastUpdated,
+                highlight: h.distance < 3 ? "Closest Hospital" : ""
+            }));
+
+            localStorage.setItem(
+                'careconnect_compare_hospitals',
+                JSON.stringify(comparisonHospitals)
+            );
+
+            window.location.href = "{% url 'compare' %}";
+        }
+
+        function contactHospital(phone, name) {
+            alert(`Calling ${name}\n\nPhone: ${phone}\n\nIn production, this would:\n• Initiate phone call\n• Log the call attempt\n• Show hospital contact details`);
+        }
+
+        function toggleView(view) {
+            currentView = view;
+            const listBtn = document.querySelectorAll('.toggle-btn')[0];
+            const mapBtn = document.querySelectorAll('.toggle-btn')[1];
+            const hospitalGrid = document.getElementById('hospitalGrid');
+            const mapSection = document.getElementById('mapSection');
+
+            if (view === 'list') {
+                listBtn.classList.add('active');
+                mapBtn.classList.remove('active');
+                hospitalGrid.style.display = 'grid';
+                mapSection.classList.remove('show');
+            } else {
+                mapBtn.classList.add('active');
+                listBtn.classList.remove('active');
+                hospitalGrid.style.display = 'none';
+                mapSection.classList.add('show');
+            }
+        }
+
+        function startLiveUpdates() {
+            let seconds = 0;
+            updateTimer = setInterval(() => {
+                seconds++;
+                const lastUpdated = document.getElementById('lastUpdated');
+                
+                if (seconds < 60) {
+                    lastUpdated.textContent = `Last updated: ${seconds} second${seconds !== 1 ? 's' : ''} ago`;
+                } else {
+                    const minutes = Math.floor(seconds / 60);
+                    lastUpdated.textContent = `Last updated: ${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
+                }
+
+                // Simulate random bed updates every 30 seconds
+                if (seconds % 30 === 0) {
+                    simulateBedUpdate();
+                }
+            }, 1000);
+        }
+
+        function simulateBedUpdate() {
+            // Randomly update one hospital's availability
+            const randomIndex = Math.floor(Math.random() * hospitalsData.length);
+            const hospital = hospitalsData[randomIndex];
+            
+            // Randomly change availability slightly
+            const bedType = ['icu', 'oxygen', 'ventilator', 'isolation'][Math.floor(Math.random() * 4)];
+            const change = Math.random() > 0.5 ? 1 : -1;
+            
+            hospital.beds[bedType].available = Math.max(0, Math.min(
+                hospital.beds[bedType].total,
+                hospital.beds[bedType].available + change
+            ));
+
+            hospital.lastUpdated = 0; // Just updated
+
+            // Re-render that card
+            const card = document.getElementById(`hospital-${hospital.id}`);
+            const checkbox = document.getElementById(`checkbox-${hospital.id}`);
+            const wasSelected = checkbox ? checkbox.checked : false;
+            
+            const newCard = createHospitalCard(hospital);
+            card.innerHTML = newCard.innerHTML;
+
+            if (wasSelected) {
+                const newCheckbox = document.getElementById(`checkbox-${hospital.id}`);
+                newCheckbox.checked = true;
+                card.classList.add('selected');
+            }
+        }
+
+        function signOut() {
+            localStorage.removeItem('careconnect_username');
+            localStorage.removeItem('careconnect_compare_hospitals');
+            clearInterval(updateTimer);
+            window.location.href = "{% url 'index' %}";
+        }
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            clearInterval(updateTimer);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareConnect - Authentication</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8f0f7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 480px;
+            padding: 48px 40px;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1976d2;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: #1976d2;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 15px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .page-description {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #d32f2f;
+            margin-left: 2px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 18px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 14px 14px 44px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1976d2;
+            background: white;
+        }
+
+        input.error {
+            border-color: #d32f2f;
+        }
+
+        .error-message {
+            color: #d32f2f;
+            font-size: 13px;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            color: #2e7d32;
+            font-size: 13px;
+            margin-top: 6px;
+            display: none;
+            background: #e8f5e9;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #2e7d32;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #999;
+            font-size: 18px;
+            user-select: none;
+        }
+
+        .phone-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .phone-group select {
+            width: 120px;
+            padding-left: 14px;
+        }
+
+        .phone-group input {
+            flex: 1;
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 16px;
+            background: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-top: 8px;
+        }
+
+        .primary-btn:hover {
+            background: #1565c0;
+        }
+
+        .primary-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .secondary-link {
+            text-align: center;
+            margin-top: 24px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .secondary-link a {
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .secondary-link a:hover {
+            text-decoration: underline;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: 8px;
+        }
+
+        .forgot-password a {
+            color: #1976d2;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .otp-inputs {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .otp-input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            padding: 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .otp-input:focus {
+            border-color: #1976d2;
+        }
+
+        .resend-otp {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .resend-otp a {
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .resend-otp a:hover {
+            text-decoration: underline;
+        }
+
+        .resend-otp a.disabled {
+            color: #ccc;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #1976d2;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            color: #0d47a1;
+        }
+
+        @media (max-width: 600px) {
+            .auth-container {
+                padding: 32px 24px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .phone-group {
+                flex-direction: column;
+            }
+
+            .phone-group select {
+                width: 100%;
+            }
+
+            .otp-input {
+                width: 45px;
+                height: 45px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sign Up Page -->
+    <div class="auth-container" id="signupPage">
+        <div class="logo-section">
+            <div class="logo">
+                <div class="logo-icon">+</div>
+                CareConnect
+            </div>
+            <p class="subtitle">Healthcare Emergency Coordination</p>
+        </div>
+
+        <h1 class="page-title">Create Account</h1>
+        <p class="page-description">Join CareConnect to access emergency healthcare services</p>
+
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="username">Username <span class="required">*</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon">👤</span>
+                    <input type="text" id="username" name="username" placeholder="Enter your username" required>
+                </div>
+                <div class="error-message" id="usernameError">Username must be at least 3 characters</div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address <span class="required">*</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon">✉️</span>
+                    <input type="email" id="email" name="email" placeholder="your.email@example.com" required>
+                </div>
+                <div class="error-message" id="emailError">Please enter a valid email address</div>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number <span class="required">*</span></label>
+                <div class="phone-group">
+                    <select id="countryCode" name="countryCode">
+                        <option value="+91">🇮🇳 +91</option>
+                        <option value="+1">🇺🇸 +1</option>
+                        <option value="+44">🇬🇧 +44</option>
+                        <option value="+971">🇦🇪 +971</option>
+                        <option value="+61">🇦🇺 +61</option>
+                        <option value="+86">🇨🇳 +86</option>
+                    </select>
+                    <div class="input-wrapper" style="flex: 1;">
+                        <span class="input-icon">📱</span>
+                        <input type="tel" id="phone" name="phone" placeholder="Enter phone number" required>
+                    </div>
+                </div>
+                <div class="error-message" id="phoneError">Please enter a valid phone number (10 digits)</div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password <span class="required">*</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+                    <span class="password-toggle" onclick="togglePassword('password', this)">👁️</span>
+                </div>
+                <div class="error-message" id="passwordError">Password must be at least 8 characters</div>
+            </div>
+
+            <div class="form-group">
+                <label for="country">Country <span class="required">*</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🌍</span>
+                    <select id="country" name="country" required>
+                        <option value="">Select your country</option>
+                        <option value="IN">India</option>
+                        <option value="US">United States</option>
+                        <option value="UK">United Kingdom</option>
+                        <option value="AE">United Arab Emirates</option>
+                        <option value="AU">Australia</option>
+                        <option value="CA">Canada</option>
+                        <option value="SG">Singapore</option>
+                        <option value="MY">Malaysia</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="primary-btn">Create Account</button>
+        </form>
+
+        <div class="secondary-link">
+            Already have an account? <a onclick="switchToSignIn()">Sign In</a>
+        </div>
+    </div>
+
+    <!-- Sign In Page -->
+    <div class="auth-container hidden" id="signinPage">
+        <div class="logo-section">
+            <div class="logo">
+                <div class="logo-icon">+</div>
+                CareConnect
+            </div>
+            <p class="subtitle">Healthcare Emergency Coordination</p>
+        </div>
+
+        <h1 class="page-title">Welcome Back</h1>
+        <p class="page-description">Sign in to access your account</p>
+
+        <form id="signinForm">
+            <div class="form-group">
+                <label for="signinEmail">Email Address <span class="required">*</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon">✉️</span>
+                    <input type="email" id="signinEmail" name="email" placeholder="your.email@example.com" required>
+                </div>
+                <div class="error-message" id="signinEmailError">Please enter a valid email address</div>
+            </div>
+
+            <div class="form-group">
+                <label for="signinPassword">Password <span class="required">*</span></label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" id="signinPassword" name="password" placeholder="Enter your password" required>
+                    <span class="password-toggle" onclick="togglePassword('signinPassword', this)">👁️</span>
+                </div>
+                <div class="forgot-password">
+                    <a onclick="switchToForgotPassword()">Forgot Password?</a>
+                </div>
+            </div>
+
+            <button type="submit" class="primary-btn">Sign In</button>
+        </form>
+
+        <div class="secondary-link">
+            Don't have an account? <a onclick="switchToSignUp()">Create Account</a>
+        </div>
+    </div>
+
+    <!-- Forgot Password Page -->
+    <div class="auth-container hidden" id="forgotPasswordPage">
+        <div class="logo-section">
+            <div class="logo">
+                <div class="logo-icon">+</div>
+                CareConnect
+            </div>
+            <p class="subtitle">Healthcare Emergency Coordination</p>
+        </div>
+
+        <h1 class="page-title">Reset Password</h1>
+        <p class="page-description">We'll send you an OTP to reset your password</p>
+
+        <!-- Step 1: Enter Email or Phone -->
+        <div id="step1">
+            <form id="forgotPasswordForm">
+                <div class="form-group">
+                    <label for="resetEmail">Email Address <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">✉️</span>
+                        <input type="email" id="resetEmail" name="email" placeholder="your.email@example.com">
+                    </div>
+                    <div class="error-message" id="resetEmailError">Please enter a valid email address</div>
+                </div>
+
+                <div style="text-align: center; margin: 16px 0; color: #999;">OR</div>
+
+                <div class="form-group">
+                    <label for="resetPhone">Phone Number <span class="required">*</span></label>
+                    <div class="phone-group">
+                        <select id="resetCountryCode" name="countryCode">
+                            <option value="+91">🇮🇳 +91</option>
+                            <option value="+1">🇺🇸 +1</option>
+                            <option value="+44">🇬🇧 +44</option>
+                            <option value="+971">🇦🇪 +971</option>
+                            <option value="+61">🇦🇺 +61</option>
+                            <option value="+86">🇨🇳 +86</option>
+                        </select>
+                        <div class="input-wrapper" style="flex: 1;">
+                            <span class="input-icon">📱</span>
+                            <input type="tel" id="resetPhone" name="phone" placeholder="Enter phone number">
+                        </div>
+                    </div>
+                    <div class="error-message" id="resetPhoneError">Please enter a valid phone number (10 digits)</div>
+                </div>
+
+                <button type="submit" class="primary-btn">Send OTP</button>
+            </form>
+        </div>
+
+        <!-- Step 2: Enter OTP -->
+        <div id="step2" class="hidden">
+            <div class="info-box">
+                OTP has been sent to <strong id="sentTo"></strong>
+            </div>
+            <div class="success-message" id="otpSentSuccess">OTP sent successfully!</div>
+
+            <form id="otpForm">
+                <div class="form-group">
+                    <label>Enter OTP <span class="required">*</span></label>
+                    <div class="otp-inputs">
+                        <input type="text" maxlength="1" class="otp-input" id="otp1" oninput="moveToNext(this, 'otp2')">
+                        <input type="text" maxlength="1" class="otp-input" id="otp2" oninput="moveToNext(this, 'otp3')">
+                        <input type="text" maxlength="1" class="otp-input" id="otp3" oninput="moveToNext(this, 'otp4')">
+                        <input type="text" maxlength="1" class="otp-input" id="otp4" oninput="moveToNext(this, 'otp5')">
+                        <input type="text" maxlength="1" class="otp-input" id="otp5" oninput="moveToNext(this, 'otp6')">
+                        <input type="text" maxlength="1" class="otp-input" id="otp6">
+                    </div>
+                    <div class="error-message" id="otpError">Invalid OTP. Please try again.</div>
+                </div>
+
+                <div class="resend-otp">
+                    Didn't receive OTP? <a id="resendOtpLink" onclick="resendOTP()">Resend OTP</a> <span id="resendTimer"></span>
+                </div>
+
+                <button type="submit" class="primary-btn">Verify OTP</button>
+            </form>
+        </div>
+
+        <!-- Step 3: Enter New Password -->
+        <div id="step3" class="hidden">
+            <div class="success-message show" style="margin-bottom: 24px;">OTP verified successfully!</div>
+
+            <form id="newPasswordForm">
+                <div class="form-group">
+                    <label for="newPassword">New Password <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="newPassword" name="newPassword" placeholder="Enter new password" required>
+                        <span class="password-toggle" onclick="togglePassword('newPassword', this)">👁️</span>
+                    </div>
+                    <div class="error-message" id="newPasswordError">Password must be at least 8 characters</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter new password" required>
+                        <span class="password-toggle" onclick="togglePassword('confirmPassword', this)">👁️</span>
+                    </div>
+                    <div class="error-message" id="confirmPasswordError">Passwords do not match</div>
+                </div>
+
+                <button type="submit" class="primary-btn">Reset Password</button>
+            </form>
+        </div>
+
+        <div class="secondary-link">
+            Remember your password? <a onclick="switchToSignIn()">Sign In</a>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let generatedOTP = '';
+        let resendTimeout;
+        let resendCountdown = 30;
+        let contactMethod = '';
+
+        // Page switching functions
+        function switchToSignIn() {
+            document.getElementById('signupPage').classList.add('hidden');
+            document.getElementById('forgotPasswordPage').classList.add('hidden');
+            document.getElementById('signinPage').classList.remove('hidden');
+            resetForgotPasswordForm();
+        }
+
+        function switchToSignUp() {
+            document.getElementById('signinPage').classList.add('hidden');
+            document.getElementById('forgotPasswordPage').classList.add('hidden');
+            document.getElementById('signupPage').classList.remove('hidden');
+            resetForgotPasswordForm();
+        }
+
+        function switchToForgotPassword() {
+            document.getElementById('signupPage').classList.add('hidden');
+            document.getElementById('signinPage').classList.add('hidden');
+            document.getElementById('forgotPasswordPage').classList.remove('hidden');
+            resetForgotPasswordForm();
+        }
+
+        function resetForgotPasswordForm() {
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('forgotPasswordForm').reset();
+            document.getElementById('otpForm').reset();
+            document.getElementById('newPasswordForm').reset();
+            clearAllErrors();
+        }
+
+        function clearAllErrors() {
+            document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('.success-message').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('input').forEach(el => el.classList.remove('error'));
+        }
+
+        // Toggle password visibility
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                icon.textContent = '👁️';
+            }
+        }
+
+        // OTP input navigation
+        function moveToNext(current, nextFieldId) {
+            if (current.value.length === 1) {
+                if (nextFieldId) {
+                    document.getElementById(nextFieldId).focus();
+                }
+            }
+        }
+
+        // Generate random OTP
+        function generateOTP() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+
+        // Start resend countdown
+        function startResendCountdown() {
+            resendCountdown = 30;
+            const resendLink = document.getElementById('resendOtpLink');
+            const resendTimer = document.getElementById('resendTimer');
+            
+            resendLink.classList.add('disabled');
+            
+            resendTimeout = setInterval(() => {
+                resendCountdown--;
+                resendTimer.textContent = `(${resendCountdown}s)`;
+                
+                if (resendCountdown <= 0) {
+                    clearInterval(resendTimeout);
+                    resendLink.classList.remove('disabled');
+                    resendTimer.textContent = '';
+                }
+            }, 1000);
+        }
+
+        // Resend OTP
+        function resendOTP() {
+            generatedOTP = generateOTP();
+            console.log('New OTP Generated:', generatedOTP);
+            alert(`New OTP sent to ${contactMethod}: ${generatedOTP}`);
+            startResendCountdown();
+            
+            // Clear OTP inputs
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`otp${i}`).value = '';
+            }
+            document.getElementById('otp1').focus();
+        }
+
+        // Form validation for Sign Up
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let isValid = true;
+            
+            const username = document.getElementById('username');
+            const usernameError = document.getElementById('usernameError');
+            if (username.value.length < 3) {
+                username.classList.add('error');
+                usernameError.classList.add('show');
+                isValid = false;
+            } else {
+                username.classList.remove('error');
+                usernameError.classList.remove('show');
+            }
+            
+            const email = document.getElementById('email');
+            const emailError = document.getElementById('emailError');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value)) {
+                email.classList.add('error');
+                emailError.classList.add('show');
+                isValid = false;
+            } else {
+                email.classList.remove('error');
+                emailError.classList.remove('show');
+            }
+            
+            const phone = document.getElementById('phone');
+            const phoneError = document.getElementById('phoneError');
+            const phoneRegex = /^\d{10}$/;
+            if (!phoneRegex.test(phone.value)) {
+                phone.classList.add('error');
+                phoneError.classList.add('show');
+                isValid = false;
+            } else {
+                phone.classList.remove('error');
+                phoneError.classList.remove('show');
+            }
+            
+            const password = document.getElementById('password');
+            const passwordError = document.getElementById('passwordError');
+            if (password.value.length < 8) {
+                password.classList.add('error');
+                passwordError.classList.add('show');
+                isValid = false;
+            } else {
+                password.classList.remove('error');
+                passwordError.classList.remove('show');
+            }
+            
+            if (isValid) {
+                alert('Account created successfully! In a real application, this would submit to the backend.');
+                switchToSignIn();
+                this.reset();
+            }
+        });
+
+        // Form validation for Sign In
+        document.getElementById('signinForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            
+            let isValid = true;
+            
+            const email = document.getElementById('signinEmail');
+            const emailError = document.getElementById('signinEmailError');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value)) {
+                email.classList.add('error');
+                emailError.classList.add('show');
+                isValid = false;
+            } else {
+                email.classList.remove('error');
+                emailError.classList.remove('show');
+            }
+            
+            if (isValid) {
+                alert('Signing in... In a real application, this would authenticate with the backend.');
+                window.location.href = "{% url 'home' %}";
+            }
+        });
+
+        // Forgot Password - Step 1: Send OTP
+        document.getElementById('forgotPasswordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('resetEmail').value.trim();
+            const phone = document.getElementById('resetPhone').value.trim();
+            const emailError = document.getElementById('resetEmailError');
+            const phoneError = document.getElementById('resetPhoneError');
+            const emailInput = document.getElementById('resetEmail');
+            const phoneInput = document.getElementById('resetPhone');
+            
+            let isValid = false;
+            
+            // Clear previous errors
+            emailError.classList.remove('show');
+            phoneError.classList.remove('show');
+            emailInput.classList.remove('error');
+            phoneInput.classList.remove('error');
+            
+            // Check if at least one field is filled
+            if (!email && !phone) {
+                emailError.textContent = 'Please enter either email or phone number';
+                emailError.classList.add('show');
+                emailInput.classList.add('error');
+                phoneInput.classList.add('error');
+                return;
+            }
+            
+            // Validate email if provided
+            if (email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    emailError.classList.add('show');
+                    emailInput.classList.add('error');
+                    return;
+                } else {
+                    contactMethod = email;
+                    isValid = true;
+                }
+            }
+            
+            // Validate phone if provided (and email not provided or both provided)
+            if (phone && !email) {
+                const phoneRegex = /^\d{10}$/;
+                if (!phoneRegex.test(phone)) {
+                    phoneError.classList.add('show');
+                    phoneInput.classList.add('error');
+                    return;
+                } else {
+                    const countryCode = document.getElementById('resetCountryCode').value;
+                    contactMethod = countryCode + phone;
+                    isValid = true;
+                }
+            }
+            
+            if (isValid) {
+                // Generate and send OTP
+                generatedOTP = generateOTP();
+                console.log('Generated OTP:', generatedOTP);
+                
+                // Simulate sending OTP
+                alert(`OTP sent to ${contactMethod}: ${generatedOTP}\n\n(In production, this would be sent via email/SMS)`);
+                
+                // Show Step 2
+                document.getElementById('step1').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+                document.getElementById('sentTo').textContent = contactMethod;
+                document.getElementById('otpSentSuccess').classList.add('show');
+                
+                // Start countdown
+                startResendCountdown();
+                
+                // Focus on first OTP input
+                setTimeout(() => {
+                    document.getElementById('otp1').focus();
+                }, 100);
+            }
+        });
+
+        // OTP Verification - Step 2
+        document.getElementById('otpForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get OTP from inputs
+            let enteredOTP = '';
+            for (let i = 1; i <= 6; i++) {
+                enteredOTP += document.getElementById(`otp${i}`).value;
+            }
+            
+            const otpError = document.getElementById('otpError');
+            
+            // Validate OTP length
+            if (enteredOTP.length !== 6) {
+                otpError.textContent = 'Please enter complete 6-digit OTP';
+                otpError.classList.add('show');
+                return;
+            }
+            
+            // Verify OTP
+            if (enteredOTP === generatedOTP) {
+                otpError.classList.remove('show');
+                
+                // Show Step 3
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('step3').classList.remove('hidden');
+                
+                // Clear resend timer
+                clearInterval(resendTimeout);
+            } else {
+                otpError.textContent = 'Invalid OTP. Please try again.';
+                otpError.classList.add('show');
+                
+                // Clear OTP inputs
+                for (let i = 1; i <= 6; i++) {
+                    document.getElementById(`otp${i}`).value = '';
+                }
+                document.getElementById('otp1').focus();
+            }
+        });
+
+        // New Password - Step 3
+        document.getElementById('newPasswordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newPassword = document.getElementById('newPassword');
+            const confirmPassword = document.getElementById('confirmPassword');
+            const newPasswordError = document.getElementById('newPasswordError');
+            const confirmPasswordError = document.getElementById('confirmPasswordError');
+            
+            let isValid = true;
+            
+            // Clear previous errors
+            newPasswordError.classList.remove('show');
+            confirmPasswordError.classList.remove('show');
+            newPassword.classList.remove('error');
+            confirmPassword.classList.remove('error');
+            
+            // Validate new password
+            if (newPassword.value.length < 8) {
+                newPassword.classList.add('error');
+                newPasswordError.classList.add('show');
+                isValid = false;
+            }
+            
+            // Validate confirm password
+            if (confirmPassword.value !== newPassword.value) {
+                confirmPassword.classList.add('error');
+                confirmPasswordError.classList.add('show');
+                isValid = false;
+            }
+            
+            if (isValid) {
+                alert('Password reset successful! You can now sign in with your new password.');
+                
+                // Redirect to sign in page
+                setTimeout(() => {
+                    switchToSignIn();
+                }, 1000);
+            }
+        });
+
+        // Real-time validation
+        document.getElementById('email').addEventListener('blur', function() {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const emailError = document.getElementById('emailError');
+            if (!emailRegex.test(this.value) && this.value !== '') {
+                this.classList.add('error');
+                emailError.classList.add('show');
+            } else {
+                this.classList.remove('error');
+                emailError.classList.remove('show');
+            }
+        });
+
+        document.getElementById('phone').addEventListener('blur', function() {
+            const phoneRegex = /^\d{10}$/;
+            const phoneError = document.getElementById('phoneError');
+            if (!phoneRegex.test(this.value) && this.value !== '') {
+                this.classList.add('error');
+                phoneError.classList.add('show');
+            } else {
+                this.classList.remove('error');
+                phoneError.classList.remove('show');
+            }
+        });
+
+        // Auto-focus and allow backspace navigation in OTP inputs
+        document.querySelectorAll('.otp-input').forEach((input, index) => {
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && this.value === '' && index > 0) {
+                    document.getElementById(`otp${index}`).focus();
+                }
+            });
+            
+            // Only allow numbers
+            input.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        });
+    </script>
+</body>
+</html>
